@@ -1,0 +1,63 @@
+<div class="gridster">
+  <h1 style="margin: 24px 0;">All Ingredient Scan Counts</h1>
+  <div style="background: #2d2d2d; border-radius: 8px; padding: 20px;">
+    <table id="scan-table" style="width: 100%; border-collapse: collapse; color: #fff;">
+      <thead>
+        <tr>
+          <th style="text-align: left; border-bottom: 1px solid #555; padding: 8px;">Ingredient</th>
+          <th style="text-align: left; border-bottom: 1px solid #555; padding: 8px;">Total Scans</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="2" style="padding: 8px;">Loading scan data...</td></tr>
+      </tbody>
+    </table>
+
+    <a href="/" style="display: inline-block; margin-top: 16px; color: #8bc34a;">
+      ← Back to main page
+    </a>
+  </div>
+</div>
+
+<script>
+  (function loadScanCounts() {
+    fetch('/scan_counts.json', { cache: 'no-store' })
+      .then(function (response) {
+        if (!response.ok) {
+          throw new Error('Unable to fetch scan counts');
+        }
+        return response.json();
+      })
+      .then(function (rows) {
+        var tbody = document.querySelector('#scan-table tbody');
+        tbody.innerHTML = '';
+
+        if (!Array.isArray(rows) || rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="2" style="padding: 8px;">No scans found.</td></tr>';
+          return;
+        }
+
+        rows.forEach(function (row) {
+          var tr = document.createElement('tr');
+
+          var ingredientTd = document.createElement('td');
+          ingredientTd.textContent = row.ingredient_name;
+          ingredientTd.style.padding = '8px';
+          ingredientTd.style.borderBottom = '1px solid #444';
+
+          var countTd = document.createElement('td');
+          countTd.textContent = row.scan_count;
+          countTd.style.padding = '8px';
+          countTd.style.borderBottom = '1px solid #444';
+
+          tr.appendChild(ingredientTd);
+          tr.appendChild(countTd);
+          tbody.appendChild(tr);
+        });
+      })
+      .catch(function (error) {
+        var tbody = document.querySelector('#scan-table tbody');
+        tbody.innerHTML = '<tr><td colspan="2" style="padding: 8px; color: #ff8a80;">' + error.message + '</td></tr>';
+      });
+  })();
+</script>

@@ -8,6 +8,7 @@ RUN gem install bundler smashing
 RUN mkdir /smashing && \
     smashing new smashing && \
     cd /smashing && \
+    echo "gem 'sqlite3'" >> Gemfile && \
     bundle && \
     ln -s /smashing/dashboards /dashboards && \
     ln -s /smashing/jobs /jobs && \
@@ -20,6 +21,9 @@ RUN mkdir /smashing && \
     ln -s /smashing/config/config.ru /smashing/config.ru && \
     ln -s /smashing/config /config
 
+COPY app-overlay/dashboards/sample.erb /smashing/dashboards/sample.erb
+COPY app-overlay/dashboards/scans.erb /smashing/dashboards/scans.erb
+COPY app-overlay/jobs/scan_counts_job.rb /smashing/jobs/scan_counts_job.rb
 COPY run.sh /
 
 VOLUME ["/dashboards", "/jobs", "/lib-smashing", "/config", "/public", "/widgets", "/assets"]
@@ -29,4 +33,3 @@ EXPOSE $PORT
 WORKDIR /smashing
 
 CMD ["/run.sh"]
-
